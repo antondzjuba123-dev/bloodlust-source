@@ -8,11 +8,11 @@ Bloodlust runs wherever you play: singleplayer, LAN worlds (your own or someone 
 
 You need Minecraft Java Edition and Fabric Loader 0.18.0 or newer for 1.21.11. You don't need to install Fabric API.
 
-On Windows, the easiest way is to open `Bloodlust-Installer-1.7.8.exe`. It finds Minecraft and Fabric, puts the mod in place and removes older versions of it. To install it by hand instead:
+On Windows, the easiest way is to open `Bloodlust-Installer-1.7.9.exe`. It finds Minecraft and Fabric, puts the mod in place and removes older versions of it. To install it by hand instead:
 
 1. If you don't have a Fabric profile for 1.21.11, get the installer from [fabricmc.net/use](https://fabricmc.net/use/installer/), pick 1.21.11 and click Install.
 2. Press `Win + R`, type `%appdata%\.minecraft\mods` and press Enter. Create the `mods` folder if it isn't there.
-3. Copy `bloodlust-1.21.11-1.7.8.jar` into it.
+3. Copy `bloodlust-1.21.11-1.7.9.jar` into it.
 4. Start the Fabric 1.21.11 profile in the Minecraft Launcher and open a singleplayer world.
 5. Press **Right Shift**.
 

@@ -73,6 +73,7 @@ public final class ClickGuiScreen extends Screen {
 	private static final float BAR_FIELD_HEIGHT = 20;
 	private static final List<Tab> PAGE_BUTTONS = List.of(Tab.FAVOURITES, Tab.ACTIVE, Tab.PEOPLE, Tab.WAYPOINTS, Tab.PROFILES,
 			Tab.KEYS, Tab.APPEARANCE);
+	private static final String SOURCE_CODE = "https://github.com/antondzjuba123-dev/bloodlust-source";
 	private static final String PATREON = "https://www.patreon.com/bloodlustclient";
 	private static ModuleOrder order = ModuleOrder.DEFAULT;
 	/** How far down each page was scrolled when it was left, so that coming back puts you where you were. */
@@ -273,8 +274,8 @@ public final class ClickGuiScreen extends Screen {
 		String version = "v" + Bloodlust.version();
 		canvas.text(version, versionX, centerY + 1.5F, TextStyle.SMALL, Theme.TEXT_MUTED);
 
-		// One more than the pages, for the heart at the end.
-		float buttonsLeft = left + w - 6 - (PAGE_BUTTONS.size() + 1) * 24;
+		// Two more than the pages, for the links at the end.
+		float buttonsLeft = left + w - 6 - (PAGE_BUTTONS.size() + 2) * 24;
 
 		for (int i = 0; i < PAGE_BUTTONS.size(); i++) {
 			Tab page = PAGE_BUTTONS.get(i);
@@ -283,7 +284,9 @@ public final class ClickGuiScreen extends Screen {
 		}
 
 		// The game asks before it opens the browser.
-		Buttons.icon(ui, "link:patreon", Icon.HEART, buttonsLeft + 12 + 24 * PAGE_BUTTONS.size(), centerY, Theme.TEXT_MUTED,
+		Buttons.icon(ui, "link:source", Icon.TERMINAL, buttonsLeft + 12 + 24 * PAGE_BUTTONS.size(), centerY, Theme.TEXT_MUTED,
+				"Source code on GitHub", () -> ConfirmLinkScreen.confirmLinkNow(this, SOURCE_CODE));
+		Buttons.icon(ui, "link:patreon", Icon.HEART, buttonsLeft + 36 + 24 * PAGE_BUTTONS.size(), centerY, Theme.TEXT_MUTED,
 				"Support Bloodlust on Patreon", () -> ConfirmLinkScreen.confirmLinkNow(this, PATREON));
 
 		canvas.rect(buttonsLeft - 6, centerY - 8, 1, 16, Theme.OUTLINE);
