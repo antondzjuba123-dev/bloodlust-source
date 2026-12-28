@@ -1,0 +1,71 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+	archivesName = "bloodlust-${project.minecraft_version}"
+}
+
+loom {
+	mods {
+		bloodlust {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// In-game tests: start a real client, create a world, use every module and take screenshots.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'bloodlust-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Without this, Fabric does not load the fonts inside the mod. It is bundled into the JAR, so players do not need
+	// to install Fabric API. If they have it anyway, Fabric uses whichever copy is newer.
+	include(modImplementation(fabricApi.module("fabric-resource-loader-v1", project.fabric_api_version)))
+	// The resource loader crashes without this one, although it does not list it as a dependency.
+	include(modImplementation(fabricApi.module("fabric-api-base", project.fabric_api_version)))
+
+	// Lets the host of a LAN world and their guests talk to each other.
+	include(modImplementation(fabricApi.module("fabric-networking-api-v1", project.fabric_api_version)))
+
+	// Everything else in Fabric API is only for the tests.
+	modGametestImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = 'UTF-8'
+	options.compilerArgs << '-Xlint:deprecation' << '-Xlint:unchecked'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	from('LICENSE') {
+		rename { "${it}_bloodlust" }
+	}
+}

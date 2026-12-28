@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "bloodlust-test",
+	"version": "1.0.0",
+	"name": "Bloodlust tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"dev.bloodlust.test.CombatTest",
+			"dev.bloodlust.test.MovementTest",
+			"dev.bloodlust.test.WaterTest",
+			"dev.bloodlust.test.HandsTest",
+			"dev.bloodlust.test.VisualsTest",
+			"dev.bloodlust.test.WalkingTest",
+			"dev.bloodlust.test.GearTest",
+			"dev.bloodlust.test.AwayTest",
+			"dev.bloodlust.test.SightTest",
+			"dev.bloodlust.test.PlayerFinderTest",
+			"dev.bloodlust.test.MenuTest",
+			"dev.bloodlust.test.LanTest",
+			"dev.bloodlust.test.GuestTest",
+			"dev.bloodlust.test.ServerTest"
+		]
+	},
+	"depends": {
+		"bloodlust": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

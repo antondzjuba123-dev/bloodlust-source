@@ -1,0 +1,10 @@
+# Who gets the Patreon cape and cosmetics. Write one MINECRAFT name on each line, under the right heading.
+# Everybody who has Bloodlust can read this file, so only add people who agreed.
+#
+# [Cape]  the 1 and 5 pound tiers: the Bloodlust cape
+# [Gold]  the 10 pound tier: the gold cape and something on the head. That is a crown,
+#         unless you write halo, horns or nothing after the name, like this:  SomePlayer halo
+
+[Cape]
+
+[Gold]

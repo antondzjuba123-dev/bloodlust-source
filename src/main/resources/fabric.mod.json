@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "bloodlust",
+	"version": "${version}",
+	"name": "Bloodlust Client",
+	"description": "A utility client with 190 modules for combat, movement, building and seeing more. Press Right Shift to open the menu.",
+	"authors": ["Bloodlust Client"],
+	"license": "MIT",
+	"icon": "assets/bloodlust/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.bloodlust.Bloodlust"]
+	},
+	"mixins": ["bloodlust.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"fabric-api-base": "*",
+		"fabric-networking-api-v1": "*",
+		"fabric-resource-loader-v1": "*",
+		"minecraft": "1.21.11",
+		"java": ">=21"
+	}
+}
