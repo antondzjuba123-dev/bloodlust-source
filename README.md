@@ -1,5 +1,7 @@
 # Bloodlust Client
 
+**Download:** [bloodlustclient.com](https://bloodlustclient.com), the website of the Bloodlust Client. [Install guide](https://bloodlustclient.com/install) and [is it safe?](https://bloodlustclient.com/is-it-safe)
+
 A client-side utility mod for **Minecraft Java Edition 1.21.11** on **Fabric**, with 195 modules and a dark menu whose accent colour you can change.
 
 Bloodlust runs wherever you play: singleplayer, LAN worlds (your own or someone else's), servers and Realms.
@@ -32,7 +34,7 @@ Many servers don't allow mods like this and may kick or ban players who use them
 
 Bloodlust has 195 modules in six categories. Everything starts switched off except Zoom, which does nothing until you hold its key, the Watermark and Supporter Cosmetics. The search also knows the names other clients use, so typing `ESP` or `AutoSoup` finds the right module.
 
-The 68 modules added in 1.7.0, and everything else that is new since then, have not been tried in the game yet.
+Most of the 68 modules added in 1.7.0 have only been checked to start and run, not that each one does its job. The five panels and timers added in 1.8.0 have tests of their own: Combo Counter, Reach Display, Item Counter, Stopwatch and TNT Timer.
 
 ### Combat
 
@@ -224,7 +226,6 @@ The 68 modules added in 1.7.0, and everything else that is new since then, have 
 | Moon and Day Counter | A panel with the day number, the moon phase and the time to the next phase | Show phase name, show time until next phase |
 | Name Protect | Replaces your own name on your screen with text you choose, for recordings and streams. Only you see the change | Show as (up to 32 characters) |
 | Auto Screenshot | Takes a screenshot when you die, beat somebody or pick up a diamond, and shows a message | Each of the three, wait (0 to 3 s) |
-
 | Combo Counter | A panel with how many hits you landed in a row without being hit | When a combo ends (1 to 10 s) |
 | Reach Display | A panel with the distance of your last hit, the average and the longest | None |
 | Item Counter | A panel with how many of the important items you carry | Which of 8 kinds, what you hold, leave out what you have none of |
@@ -347,7 +348,7 @@ Modules and appearance are saved to `config/bloodlust.json` in your Minecraft fo
 
 ## Supporters
 
-The heart in the menu's top bar opens our page at [patreon.com/bloodlustclient](https://www.patreon.com/bloodlustclient).
+The heart at the bottom of the menu's sidebar, or in the top bar if you use the floating panels, opens our page at [patreon.com/bloodlustclient](https://www.patreon.com/bloodlustclient).
 
 The people who get the Patreon cape and cosmetics are listed by their Minecraft names in [bloodlustclient.com/capes.txt](https://bloodlustclient.com/capes.txt). The game loads that list every time it starts, so new names don't need a new version. It only asks for the file and sends nothing about you or your game, though like every website, ours sees the internet address the request comes from. If the website can't be reached, the list inside the mod counts (`src/main/resources/assets/bloodlust/supporters.txt`).
 
