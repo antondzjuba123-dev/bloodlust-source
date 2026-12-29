@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -31,12 +33,15 @@ namespace Bloodlust.Installer {
 
 	/** Everything that touches the disk. Knows nothing about the window. */
 	public static class Setup {
+		public const string ProfileName = "Bloodlust " + BuildInfo.Minecraft;
+		private const string ProfileId = "bloodlust-" + BuildInfo.Minecraft;
+		private const string FabricName = "fabric-loader-" + BuildInfo.Loader + "-" + BuildInfo.Minecraft;
+		/** Where the launcher keeps its profiles. The one from the Microsoft Store has a file of its own. */
+		private static readonly string[] ProfileFiles = { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" };
 		private static readonly Regex OurJar = new Regex(@"^bloodlust-\d+(\.\d+)+-\d+(\.\d+)+\.jar$", RegexOptions.IgnoreCase);
 
 		public static bool HasMinecraft(string folder) {
-			return File.Exists(Path.Combine(folder, "launcher_profiles.json"))
-				|| File.Exists(Path.Combine(folder, "launcher_profiles_microsoft_store.json"))
-				|| Directory.Exists(Path.Combine(folder, "versions"));
+			return ProfileFiles.Any(name => File.Exists(Path.Combine(folder, name))) || Directory.Exists(Path.Combine(folder, "versions"));
 		}
 
 		/** Fabric adds a folder such as "fabric-loader-0.18.4-1.21.11" to the versions. */
@@ -69,6 +74,79 @@ namespace Bloodlust.Installer {
 			return best;
 		}
 
+		/**
+		 * Does what Fabric's own installer does: adds Fabric to the versions, and a profile that starts it to the launcher.
+		 * The launcher downloads everything else on the first start. Other versions and profiles are left alone.
+		 */
+		public static void InstallFabric(string folder) {
+			// All of them are read before anything is written, so that a damaged one changes nothing.
+			Dictionary<string, string> changed = ProfileFiles.Select(name => Path.Combine(folder, name)).Where(File.Exists)
+				.ToDictionary(path => path, path => AddProfile(File.ReadAllText(path)));
+
+			if (changed.Count == 0) {
+				throw new FileNotFoundException("The Minecraft Launcher has no list of profiles in " + folder);
+			}
+
+			string version = Path.Combine(folder, "versions", FabricName);
+			Directory.CreateDirectory(version);
+
+			using (Stream fabric = Open("fabric.json"))
+			using (FileStream file = File.Create(Path.Combine(version, FabricName + ".json"))) {
+				fabric.CopyTo(file);
+			}
+
+			foreach (KeyValuePair<string, string> list in changed) {
+				string temporary = list.Key + ".tmp";
+				File.WriteAllText(temporary, list.Value); // UTF-8 without a mark at the start, like the launcher writes it
+				File.Replace(temporary, list.Key, list.Key + ".before-bloodlust");
+			}
+		}
+
+		/** Whether the launcher has the profile that InstallFabric adds. People who had Fabric before use their own. */
+		public static bool HasProfile(string folder) {
+			return ProfileFiles.Select(name => Path.Combine(folder, name)).Any(path => File.Exists(path) && File.ReadAllText(path).Contains("\"" + ProfileId + "\""));
+		}
+
+		private static string AddProfile(string text) {
+			var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+			Dictionary<string, object> all;
+
+			try {
+				all = json.DeserializeObject(text) as Dictionary<string, object>;
+			} catch (ArgumentException) {
+				all = null;
+			}
+
+			if (all == null) {
+				throw new IOException("The Minecraft Launcher's list of profiles can't be read.");
+			}
+
+			object found;
+			var profiles = all.TryGetValue("profiles", out found) ? found as Dictionary<string, object> : null;
+
+			if (profiles == null) {
+				all["profiles"] = profiles = new Dictionary<string, object>();
+			}
+
+			string now = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+			var profile = profiles.TryGetValue(ProfileId, out found) ? found as Dictionary<string, object> : null;
+
+			if (profile == null) {
+				using (Stream icon = Open("icon.png"))
+				using (var bytes = new MemoryStream()) {
+					icon.CopyTo(bytes);
+					profiles[ProfileId] = profile = new Dictionary<string, object> {
+						{ "name", ProfileName }, { "type", "custom" }, { "created", now },
+						{ "icon", "data:image/png;base64," + Convert.ToBase64String(bytes.ToArray()) }
+					};
+				}
+			}
+
+			profile["lastVersionId"] = FabricName;
+			profile["lastUsed"] = now; // the launcher selects the newest one
+			return json.Serialize(all);
+		}
+
 		/** Puts the mod in the mods folder and takes older versions of it out. Other mods are left alone. */
 		public static void Install(string folder) {
 			string mods = Path.Combine(folder, "mods");
@@ -99,7 +177,7 @@ namespace Bloodlust.Installer {
 		}
 	}
 
-	/** The window: looks for Minecraft, then Fabric, then installs, and explains what to do next. */
+	/** The window: looks for Minecraft, adds Fabric if it isn't there, installs the mod, and explains what to do next. */
 	public sealed class InstallerWindow {
 		private const string FabricPage = "https://fabricmc.net/use/installer/";
 		private static readonly Brush Text = Paint("#F3F3F6");
@@ -110,6 +188,8 @@ namespace Bloodlust.Installer {
 
 		/** Can be replaced, so that tests don't open a browser. */
 		public static Action<string> OpenLink = link => Process.Start(link);
+		/** An open launcher writes its own list of profiles when it closes, and ours would be gone. */
+		public static Func<bool> LauncherIsOpen = () => Process.GetProcessesByName("MinecraftLauncher").Length > 0;
 
 		public readonly Window Window;
 		private readonly string minecraft;
@@ -141,10 +221,10 @@ namespace Bloodlust.Installer {
 					Window.Close();
 				}
 			};
-			Window.Loaded += async delegate { await Run(); };
+			Window.Loaded += async delegate { await Run(false); };
 		}
 
-		private async Task Run() {
+		private async Task Run(bool launcherMayBeOpen) {
 			steps.Clear();
 			Find<StackPanel>("Steps").Children.Clear();
 			Find<StackPanel>("Buttons").Children.Clear();
@@ -172,18 +252,30 @@ namespace Bloodlust.Installer {
 				FabricState fabric = await Task.Run(() => Setup.FindFabric(minecraft));
 
 				if (fabric != FabricState.Ready) {
-					current.Finish(false, fabric == FabricState.TooOld ? "Too old" : "Not found");
-					ShowNoFabric(fabric);
-					return;
+					if (!launcherMayBeOpen && await Task.Run(LauncherIsOpen)) {
+						current.Finish(false, "Waiting");
+						ShowLauncherIsOpen();
+						return;
+					}
+
+					current.Say("Adding it");
+					await Task.Delay(500);
+					string problem = await Task.Run(() => TryInstallFabric());
+
+					if (problem != null) {
+						current.Finish(false, "Failed");
+						ShowNoFabric(problem);
+						return;
+					}
 				}
 
-				current.Finish(true, "Found");
+				current.Finish(true, fabric == FabricState.Ready ? "Found" : "Added");
 				current = install;
 				current.Start();
 				await Task.Delay(700);
 				await Task.Run(() => Setup.Install(minecraft));
 				current.Finish(true, "Done");
-				ShowInstalled();
+				ShowInstalled(await Task.Run(() => Setup.HasProfile(minecraft)), fabric != FabricState.Ready);
 			} catch (Exception problem) {
 				if (!(problem is IOException) && !(problem is UnauthorizedAccessException)) {
 					throw;
@@ -194,23 +286,40 @@ namespace Bloodlust.Installer {
 			}
 		}
 
-		private void ShowInstalled() {
+		/** Null if it worked, otherwise what went wrong. */
+		private string TryInstallFabric() {
+			try {
+				Setup.InstallFabric(minecraft);
+				return null;
+			} catch (IOException problem) {
+				return problem.Message;
+			} catch (UnauthorizedAccessException problem) {
+				return problem.Message;
+			}
+		}
+
+		private void ShowInstalled(bool ourProfile, bool firstStart) {
 			Show("Bloodlust is installed", Good, "How to use it:");
 			AddLine(1, "Open the Minecraft Launcher.");
-			AddLine(2, "Next to the Play button, choose Fabric (fabric-loader-" + BuildInfo.Minecraft + ").");
-			AddLine(3, "Click Play to launch the game.");
+			AddLine(2, "Next to the Play button, choose " + (ourProfile ? Setup.ProfileName : "Fabric (fabric-loader-" + BuildInfo.Minecraft + ")") + ".");
+			AddLine(3, firstStart ? "Click Play. The first start takes a little longer." : "Click Play to launch the game.");
 			AddLine(4, "Open a world and press Right Shift for the menu.");
 			AddButton("Open mods folder", false, () => Process.Start("explorer.exe", "\"" + Path.Combine(minecraft, "mods") + "\""));
 			AddButton("Done", true, Window.Close);
 		}
 
-		private void ShowNoFabric(FabricState state) {
-			string need = "Bloodlust needs Fabric for Minecraft " + BuildInfo.Minecraft + ". ";
-			string why = state == FabricState.TooOld ? "You have it, but it is older than " + BuildInfo.MinLoader + ". Install the newest one."
-				: state == FabricState.OtherVersion ? "You have Fabric for another Minecraft version. Install it for this one too."
-				: "It is free and takes about a minute to install.";
-			Show(state == FabricState.TooOld ? "Fabric needs an update" : "Fabric isn't installed", Warning, need + why);
-			AddButton("Close", false, Window.Close);
+		private void ShowLauncherIsOpen() {
+			Show("Close the Minecraft Launcher", Warning, "Bloodlust adds Fabric to the launcher's profiles, and that only works while the launcher is closed. "
+				+ "Close it, then click Try again.");
+			AddButton("Continue anyway", false, async () => await Run(true));
+			AddButton("Try again", true, async () => await Run(false));
+		}
+
+		/** Only when it couldn't be added. Fabric's own installer is the other way to get it. */
+		private void ShowNoFabric(string problem) {
+			Show("Fabric couldn't be added", Warning, "Bloodlust needs Fabric for Minecraft " + BuildInfo.Minecraft
+				+ ". You can install it yourself. It is free and takes about a minute.\n\n" + problem);
+			AddButton("Try again", false, async () => await Run(false));
 			AddButton("Go to the Fabric download page", true, GoToFabric);
 		}
 
@@ -239,7 +348,7 @@ namespace Bloodlust.Installer {
 		private void ShowProblem(string details) {
 			Show("Bloodlust couldn't be installed", Accent, "If Minecraft is running, close it and try again.\n\n" + details);
 			AddButton("Close", false, Window.Close);
-			AddButton("Try again", true, async () => await Run());
+			AddButton("Try again", true, async () => await Run(false));
 		}
 
 		private void Show(string title, Brush color, string text) {
@@ -307,6 +416,10 @@ namespace Bloodlust.Installer {
 				});
 				turn.BeginAnimation(RotateTransform.AngleProperty,
 					new DoubleAnimation(0, 360, TimeSpan.FromSeconds(0.8)) { RepeatBehavior = RepeatBehavior.Forever });
+			}
+
+			public void Say(string text) {
+				detail.Text = text;
 			}
 
 			public void Finish(bool good, string result) {

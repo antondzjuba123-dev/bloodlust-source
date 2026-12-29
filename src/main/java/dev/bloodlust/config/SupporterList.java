@@ -19,11 +19,9 @@ import org.jspecify.annotations.Nullable;
 
 /** The people who support Bloodlust on Patreon, by their Minecraft names. */
 public final class SupporterList {
-	/**
-	 * Where the newest list is, once the website is online. While this is empty, only the list inside the mod counts,
-	 * and new supporters get their cape with the next version.
-	 */
-	private static final String ADDRESS = "";
+	/** The newest list, so that new supporters get their cape without a new version of the mod. */
+	private static final String ADDRESS = "https://bloodlustclient.com/capes.txt";
+	/** Counts until the newest list has arrived, and when the website can't be reached. */
 	private static final String BUNDLED = "/assets/bloodlust/supporters.txt";
 	private static final Duration PATIENCE = Duration.ofSeconds(10);
 	private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
@@ -42,9 +40,7 @@ public final class SupporterList {
 			Bloodlust.LOGGER.warn("Could not read the list of supporters", e);
 		}
 
-		if (!ADDRESS.isEmpty()) {
-			download(ADDRESS);
-		}
+		download(ADDRESS);
 	}
 
 	/** Fetches the newest list in the background. If that fails, the list that is already there stays. */

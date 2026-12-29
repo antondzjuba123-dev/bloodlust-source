@@ -1,4 +1,7 @@
-# Who gets the Patreon cape and cosmetics. Write one MINECRAFT name on each line, under the right heading.
+# Who gets the Patreon cape and cosmetics. The game loads the newest list from https://bloodlustclient.com/capes.txt
+# and only uses this one when it can't reach that. Add new names there, and copy them here for the next version.
+#
+# Write one MINECRAFT name on each line, under the right heading.
 # Everybody who has Bloodlust can read this file, so only add people who agreed.
 #
 # [Cape]  the 1 and 5 pound tiers: the Bloodlust cape

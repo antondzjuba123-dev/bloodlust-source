@@ -6,13 +6,13 @@ Bloodlust runs wherever you play: singleplayer, LAN worlds (your own or someone 
 
 ## Install
 
-You need Minecraft Java Edition and Fabric Loader 0.18.0 or newer for 1.21.11. You don't need to install Fabric API.
+You need Minecraft Java Edition and Fabric Loader 0.18.0 or newer for 1.21.11, which the Windows installer adds for you. You don't need to install Fabric API.
 
-On Windows, the easiest way is to open `Bloodlust-Installer-1.7.9.exe`. It finds Minecraft and Fabric, puts the mod in place and removes older versions of it. To install it by hand instead:
+On Windows, the easiest way is to close the Minecraft Launcher and open `Bloodlust-Installer-1.7.11.exe`. It finds Minecraft, adds Fabric and a launcher profile called **Bloodlust 1.21.11** if you don't have Fabric yet, puts the mod in place and removes older versions of it. To install it by hand instead, also on a Mac or on Linux:
 
 1. If you don't have a Fabric profile for 1.21.11, get the installer from [fabricmc.net/use](https://fabricmc.net/use/installer/), pick 1.21.11 and click Install.
-2. Press `Win + R`, type `%appdata%\.minecraft\mods` and press Enter. Create the `mods` folder if it isn't there.
-3. Copy `bloodlust-1.21.11-1.7.9.jar` into it.
+2. Press `Win + R`, type `%appdata%\.minecraft\mods` and press Enter. Create the `mods` folder if it isn't there. On a Mac it is `~/Library/Application Support/minecraft/mods`, on Linux `~/.minecraft/mods`.
+3. Copy `bloodlust-1.21.11-1.7.11.jar` into it.
 4. Start the Fabric 1.21.11 profile in the Minecraft Launcher and open a singleplayer world.
 5. Press **Right Shift**.
 
@@ -339,7 +339,9 @@ Modules and appearance are saved to `config/bloodlust.json` in your Minecraft fo
 
 The heart in the menu's top bar opens our page at [patreon.com/bloodlustclient](https://www.patreon.com/bloodlustclient).
 
-The people who get the Patreon cape and cosmetics are listed by their Minecraft names in `src/main/resources/assets/bloodlust/supporters.txt`, which explains how to add somebody. The list is part of the mod, so new names need a new version. Once it is online somewhere, put its address in `ADDRESS` in `SupporterList` and the game fetches the newest list every time it starts. Somebody who changes their Minecraft name has to be changed in the list too.
+The people who get the Patreon cape and cosmetics are listed by their Minecraft names in [bloodlustclient.com/capes.txt](https://bloodlustclient.com/capes.txt). The game loads that list every time it starts, so new names don't need a new version. It only asks for the file and sends nothing about you or your game, though like every website, ours sees the internet address the request comes from. If the website can't be reached, the list inside the mod counts (`src/main/resources/assets/bloodlust/supporters.txt`).
+
+Somebody who changes their Minecraft name has to be changed in the list too.
 
 ## Build from source
 
@@ -358,6 +360,8 @@ If this folder has a portable JDK in `.tools\jdk-21`, you can use `$env:JAVA_HOM
 
 After building the mod, run `powershell -ExecutionPolicy Bypass -File installer\build.ps1`. It packs the JAR into `dist\Bloodlust-Installer-<version>.exe`, with the compiler that comes with Windows.
 
+When Fabric is missing, the installer does the same as Fabric's own installer: it adds `installer\fabric-loader-<version>.json` to the versions and a profile to the launcher's list. The list from before stays next to it, with the ending `.before-bloodlust`. That JSON file is Fabric's own description of the version. The build fetches it from Fabric when it isn't there yet, for example after changing `loader_version`.
+
 ### In-game tests
 
 ```powershell
@@ -365,6 +369,8 @@ After building the mod, run `powershell -ExecutionPolicy Bypass -File installer\
 ```
 
 This opens a real game window, tries most of the modules and the menu, and checks the results. Most of the modules added in 1.6.0 and 1.7.0, the *Normal world* view of X-Ray, commands and the new pages have no tests of their own yet. It also opens a world to LAN, joins a local dedicated server as the guest of a host with Bloodlust, and checks that every module runs on a server. Screenshots are saved in `build\run\clientGameTest\screenshots`. The tests use all of Fabric API. The mod itself only needs three small parts of it, the resource loader, networking and their base module, and all are bundled in the JAR.
+
+With the environment variable `BLOODLUST_PHOTOS` set, `PhotoShoot` also takes the pictures for the website, in a normal world. Add it to the list in `src/gametest/resources/fabric.mod.json` first.
 
 ## Code layout
 
