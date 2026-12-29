@@ -33,7 +33,7 @@ public final class AppearancePanel {
 		this.movePanels = movePanels;
 		this.ownColours = section("Your own colours", appearance.firstHue, appearance.secondHue, appearance.strength);
 		this.sections = List.of(
-				section("Interface", appearance.size, appearance.font, appearance.darkness, appearance.blur),
+				section("Interface", appearance.size, appearance.font, appearance.darkness, appearance.blur, appearance.floatingPanels),
 				section("Notifications", appearance.notifications, appearance.notificationTime),
 				section("Sounds", appearance.sounds, appearance.toggleSound, appearance.clickSound, appearance.volume),
 				section("Commands", appearance.commands));

@@ -9,8 +9,8 @@ import java.util.List;
  * any size. The size is 0 until the player resizes the menu.
  */
 public final class MenuWindow {
-	public static final float DEFAULT_WIDTH = 640;
-	public static final float DEFAULT_HEIGHT = 372;
+	public static final float DEFAULT_WIDTH = 720;
+	public static final float DEFAULT_HEIGHT = 420;
 	private static final float MIN_WIDTH = 460;
 	private static final float MIN_HEIGHT = 300;
 	private static final float MARGIN = 6;

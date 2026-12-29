@@ -4,8 +4,9 @@ import dev.bloodlust.gui.render.Icon;
 import dev.bloodlust.module.Category;
 import org.jspecify.annotations.Nullable;
 
-/** The entries in the sidebar: one per category, then the pages about everything. */
+/** The entries in the sidebar: all modules, one per category, then the other pages. */
 enum Tab {
+	ALL("All modules", Icon.GRID),
 	COMBAT(Category.COMBAT),
 	MOVEMENT(Category.MOVEMENT),
 	PLAYER(Category.PLAYER),
@@ -23,6 +24,11 @@ enum Tab {
 	final String label;
 	final Icon icon;
 	final @Nullable Category category;
+
+	/** Whether it is about modules by category, as opposed to the pages below the line in the sidebar. */
+	boolean isAboveLine() {
+		return this == ALL || category != null;
+	}
 
 	Tab(Category category) {
 		this.label = category.label();

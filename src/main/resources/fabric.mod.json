@@ -3,7 +3,7 @@
 	"id": "bloodlust",
 	"version": "${version}",
 	"name": "Bloodlust Client",
-	"description": "A utility client with 190 modules for combat, movement, building and seeing more. Press Right Shift to open the menu.",
+	"description": "A utility client with 195 modules for combat, movement, building and seeing more. Press Right Shift to open the menu.",
 	"authors": ["Bloodlust Client"],
 	"license": "MIT",
 	"icon": "assets/bloodlust/icon.png",

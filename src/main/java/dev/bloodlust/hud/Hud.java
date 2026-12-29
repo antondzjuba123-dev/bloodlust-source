@@ -54,6 +54,10 @@ public final class Hud {
 		this.panels.put(HudPanel.EVENT_LOG, modules.eventLog);
 		this.panels.put(HudPanel.ENTITY_COUNTER, modules.entityCounter);
 		this.panels.put(HudPanel.MOON_DAY, modules.moonDayCounter);
+		this.panels.put(HudPanel.COMBO_COUNTER, modules.comboCounter);
+		this.panels.put(HudPanel.REACH_DISPLAY, modules.reachDisplay);
+		this.panels.put(HudPanel.ITEM_COUNTER, modules.itemCounter);
+		this.panels.put(HudPanel.STOPWATCH, modules.stopwatch);
 		this.panels.keySet().forEach(panel -> facts.put(panel, new FactCache()));
 		this.lag = new LagHud(modules.lagDetector);
 		this.moduleList = new ModuleList(modules);

@@ -21,7 +21,7 @@ ASSETS = Path(__file__).resolve().parent.parent / "src" / "main" / "resources" /
 
 # Must match Canvas.MIN_SCALE, MAX_SCALE and the sizes in TextStyle.java.
 SCALES = [n / 2 for n in range(2, 17)]
-SIZES = {"medium": (8, 10), "semibold": (8, 10, 14), "icons": (10, 12)}
+SIZES = {"medium": (8, 10), "semibold": (8, 10, 14), "icons": (10, 12, 20)}
 
 TEXT_RANGES = [(0x20, 0x7E), (0xA0, 0x17F), (0x370, 0x3FF), (0x400, 0x4FF), (0x2010, 0x2027), (0x2030, 0x203A)]
 # Must match Icon.java.
@@ -31,7 +31,8 @@ ICONS = {
     "zap": 0xE1B4, "map-pinned": 0xE53D, "palette": 0xE1DD, "search": 0xE151, "x": 0xE1B2, "sunset": 0xE17A,
     "crosshair": 0xE0AC, "plus": 0xE13D, "trash-2": 0xE18E, "check": 0xE06C, "skull": 0xE221, "triangle-alert": 0xE193,
     "wifi": 0xE1AE, "star": 0xE176, "users": 0xE1A4, "user-plus": 0xE1A2, "folder-open": 0xE247, "save": 0xE14D,
-    "copy": 0xE09E, "download": 0xE0B2, "move": 0xE121,
+    "copy": 0xE09E, "download": 0xE0B2, "move": 0xE121, "settings": 0xE154, "layout-grid": 0xE0FF,
+    "arrow-left": 0xE048, "panels-top-left": 0xE12C, "sliders-horizontal": 0xE29A,
     # Combat
     "sword": 0xE2B3, "target": 0xE180, "mouse-pointer-click": 0xE120, "axe": 0xE050, "shirt": 0xE1CA,
     "heart-pulse": 0xE36E, "anvil": 0xE580, "bow-arrow": 0xE65E, "locate": 0xE1DA, "mouse": 0xE28E, "sparkles": 0xE412,

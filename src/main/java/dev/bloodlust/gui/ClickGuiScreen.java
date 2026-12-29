@@ -10,6 +10,7 @@ import dev.bloodlust.gui.component.Buttons;
 import dev.bloodlust.gui.component.CardGrid;
 import dev.bloodlust.gui.component.KeyCapture;
 import dev.bloodlust.gui.component.KeyList;
+import dev.bloodlust.gui.component.ModulePage;
 import dev.bloodlust.gui.component.PeopleList;
 import dev.bloodlust.gui.component.ProfileList;
 import dev.bloodlust.gui.component.ScrollArea;
@@ -41,21 +42,26 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
-/** The menu: pages on the left, the chosen page on the right. Typing searches through all modules from any page. */
+/**
+ * The menu: a window with pages on the left and the chosen one on the right, or floating panels for whoever likes those
+ * better. Typing searches through all modules from any page.
+ */
 public final class ClickGuiScreen extends Screen {
 	private static final float RADIUS = 9;
 	/** The corner that resizes the window. */
 	private static final float GRIP = 16;
 	/** The strip along the top that moves the window, where nothing else is. */
 	private static final float TITLE_BAR = 42;
-	private static final float SIDEBAR = 130;
+	private static final float SIDEBAR = 134;
 	private static final float MARGIN = 14;
 	private static final float HEADER_CENTER = 25;
 	private static final float SEARCH_HEIGHT = 22;
 	private static final float CONTENT_TOP = 46;
 	private static final float FOOTER = 24;
 
-	private static final float TAB_TOP = 56;
+	private static final float TAB_TOP = 54;
+	/** The row of buttons at the bottom of the sidebar. */
+	private static final float SIDEBAR_FOOTER = 30;
 	private static final float MAX_TAB_HEIGHT = 24;
 	/** Extra room between the categories and the other pages. */
 	private static final float TAB_GROUP_GAP = 11;
@@ -63,11 +69,12 @@ public final class ClickGuiScreen extends Screen {
 	private static final String PANELS_HINT =
 			"Left-click: on / off   \u00B7   Right-click: settings   \u00B7   Drag a header to move it   \u00B7   Type to search";
 	private static final String DEFAULT_HINT =
-			"Click a card for its settings, right-click to switch it, or just type to search";
+			"Click a module to switch it, right-click for its settings, or just type to search";
 
-	private static Tab tab = Tab.COMBAT;
-	/** The floating category panels, or the window with pages. The menu always opens on the panels. */
-	private static boolean panelMode = true;
+	private static Tab tab = Tab.ALL;
+	/** The floating category panels, or the window with pages. The menu opens on whichever the player prefers. */
+	private static boolean panelMode;
+	private static final float MIN_BAR_WIDTH = 480;
 	private static final float BAR = 32;
 	private static final float BAR_TOP = 9;
 	private static final float BAR_FIELD_HEIGHT = 20;
@@ -94,6 +101,8 @@ public final class ClickGuiScreen extends Screen {
 	private final PanelView panelView = new PanelView(Bloodlust.panelLayout());
 	/** Modules stay on the Active page after you switch them off there, in case it was a slip. */
 	private final Set<Module> recentlyActive = new HashSet<>();
+	/** The module whose settings are open, in place of the page it was on. */
+	private @Nullable ModulePage opened;
 
 	/** Smaller than usual if the window is too low for all the pages. */
 	private float tabHeight = MAX_TAB_HEIGHT;
@@ -123,17 +132,28 @@ public final class ClickGuiScreen extends Screen {
 	public ClickGuiScreen(ModuleManager modules) {
 		super(Component.literal("Bloodlust"));
 		this.modules = modules;
-		this.cards = new CardGrid(modules.all(), keys);
+		this.cards = new CardGrid(modules.all());
 		this.waypoints = new WaypointList(Bloodlust.waypoints(), modules.waypoints);
 		this.people = new PeopleList(Bloodlust.people());
 		this.profiles = new ProfileList(Bloodlust.profiles());
 		this.keyList = new KeyList(modules, keys);
 		this.appearance = new AppearancePanel(Bloodlust.appearance(),
-				() -> minecraft.setScreen(new HudEditScreen(Bloodlust.hudLayout(), this)));
+				this::movePanels);
 		this.waypointSwitch = new ToggleSwitch(24, 13, modules.waypoints.isEnabled());
 		this.recentlyActive.addAll(modules.enabled());
 		this.scroll.restore(SCROLLS.getOrDefault(tab, 0F));
-		panelMode = true;
+		panelMode = Bloodlust.appearance().floatingPanels.get();
+	}
+
+	private void movePanels() {
+		minecraft.setScreen(new HudEditScreen(Bloodlust.hudLayout(), this));
+	}
+
+	/** Changes between the window and the floating panels, also for the next time the menu opens. */
+	private void setPanelMode(boolean panels) {
+		panelMode = panels;
+		Bloodlust.appearance().floatingPanels.set(panels);
+		opening.snap(0);
 	}
 
 	@Override
@@ -183,7 +203,7 @@ public final class ClickGuiScreen extends Screen {
 		windowY = placed.y();
 		windowWidth = w;
 		windowHeight = h;
-		tabHeight = Math.min(MAX_TAB_HEIGHT, (h - TAB_TOP - TAB_GROUP_GAP - 8) / Tab.values().length);
+		tabHeight = Math.min(MAX_TAB_HEIGHT, (h - TAB_TOP - TAB_GROUP_GAP - SIDEBAR_FOOTER - 8) / Tab.values().length);
 
 		float mouseX = screenX - windowX;
 		float mouseY = screenY - windowY;
@@ -261,7 +281,7 @@ public final class ClickGuiScreen extends Screen {
 	/** A floating bar that lines up with the row of panels below it. */
 	private void drawTopBar(Ui ui) {
 		Canvas canvas = ui.canvas;
-		float w = Math.min(PanelLayout.rowWidth(windowWidth), windowWidth - 20);
+		float w = Math.min(Math.max(PanelLayout.rowWidth(windowWidth), MIN_BAR_WIDTH), windowWidth - 20);
 		float left = (windowWidth - w) / 2;
 		float centerY = BAR_TOP + BAR / 2;
 		canvas.shadow(left, BAR_TOP + 3, w, BAR, 12, Theme.fade(Theme.SHADOW, 0.8F));
@@ -274,8 +294,11 @@ public final class ClickGuiScreen extends Screen {
 		String version = "v" + Bloodlust.version();
 		canvas.text(version, versionX, centerY + 1.5F, TextStyle.SMALL, Theme.TEXT_MUTED);
 
-		// Two more than the pages, for the links at the end.
-		float buttonsLeft = left + w - 6 - (PAGE_BUTTONS.size() + 2) * 24;
+		// Three more than the pages: the window at the start and the links at the end.
+		float windowButton = left + w - 6 - (PAGE_BUTTONS.size() + 3) * 24;
+		float buttonsLeft = windowButton + 24;
+		Buttons.icon(ui, "view:window", Icon.GRID, windowButton + 12, centerY, Theme.TEXT_MUTED, "Change to the window",
+				() -> setPanelMode(false));
 
 		for (int i = 0; i < PAGE_BUTTONS.size(); i++) {
 			Tab page = PAGE_BUTTONS.get(i);
@@ -289,11 +312,11 @@ public final class ClickGuiScreen extends Screen {
 		Buttons.icon(ui, "link:patreon", Icon.HEART, buttonsLeft + 36 + 24 * PAGE_BUTTONS.size(), centerY, Theme.TEXT_MUTED,
 				"Support Bloodlust on Patreon", () -> ConfirmLinkScreen.confirmLinkNow(this, PATREON));
 
-		canvas.rect(buttonsLeft - 6, centerY - 8, 1, 16, Theme.OUTLINE);
-		float resetX = buttonsLeft - 14 - Buttons.textWidth(canvas, "Reset panels");
+		canvas.rect(windowButton - 6, centerY - 8, 1, 16, Theme.OUTLINE);
+		float resetX = windowButton - 14 - Buttons.textWidth(canvas, "Reset panels");
 		float freeLeft = versionX + canvas.textWidth(version, TextStyle.SMALL) + 14;
 		boolean showReset = resetX - 10 - freeLeft >= 90;
-		float freeRight = showReset ? resetX - 10 : buttonsLeft - 14;
+		float freeRight = showReset ? resetX - 10 : windowButton - 14;
 
 		if (showReset) {
 			Buttons.text(ui, "view:reset", "Reset panels", resetX, centerY - BAR_FIELD_HEIGHT / 2, BAR_FIELD_HEIGHT,
@@ -355,11 +378,9 @@ public final class ClickGuiScreen extends Screen {
 
 	private void drawSidebar(Ui ui, float h) {
 		Canvas canvas = ui.canvas;
-		canvas.logo(12, 13, 32, 0xFFFFFFFF);
-		boolean overTitle = ui.button("view:panels", 12, 12, SIDEBAR - 17, 34, button -> panelMode = true);
-		canvas.text("Bloodlust", 49, 24, TextStyle.TITLE, Theme.TEXT);
-		canvas.text(overTitle ? "\u2039 Back to the panels" : Bloodlust.version(), 49, 37, TextStyle.SMALL,
-				overTitle ? Theme.highlight() : Theme.TEXT_MUTED);
+		canvas.logo(14, 15, 26, 0xFFFFFFFF);
+		canvas.text("Bloodlust", 46, 23.5F, TextStyle.TITLE, Theme.TEXT);
+		canvas.text("Version " + Bloodlust.version(), 46, 36.5F, TextStyle.SMALL, Theme.TEXT_MUTED);
 
 		float left = 11;
 		float rowWidth = SIDEBAR - 17;
@@ -367,7 +388,7 @@ public final class ClickGuiScreen extends Screen {
 
 		if (search.isBlank()) {
 			canvas.roundRect(left, highlightY, rowWidth, tabHeight - 1, 5, Theme.TILE);
-			canvas.roundRect(left, highlightY + 5, 2, tabHeight - 11, 1, Theme.primary());
+			canvas.roundRect(left, highlightY + tabHeight / 4, 2, tabHeight / 2 - 1, 1, Theme.primary());
 		}
 
 		float dividerY = tabY(Tab.FAVOURITES) - TAB_GROUP_GAP / 2 - 0.5F;
@@ -376,6 +397,23 @@ public final class ClickGuiScreen extends Screen {
 		for (Tab entry : Tab.values()) {
 			drawTab(ui, entry, left, tabY(entry), rowWidth);
 		}
+
+		drawSidebarFooter(ui, left, h - 5 - SIDEBAR_FOOTER, rowWidth);
+	}
+
+	private void drawSidebarFooter(Ui ui, float left, float y, float width) {
+		float centerY = y + SIDEBAR_FOOTER / 2;
+		float step = width / 4;
+		ui.canvas.rect(left + 6, y, width - 12, 1, Theme.OUTLINE);
+		Buttons.icon(ui, "view:panels", Icon.PANELS, left + step * 0.5F, centerY, Theme.TEXT_MUTED, "Change to floating panels",
+				() -> setPanelMode(true));
+		Buttons.icon(ui, "view:hud", Icon.MOVE, left + step * 1.5F, centerY, Theme.TEXT_MUTED,
+				"Move what Bloodlust shows on the screen", this::movePanels);
+		// The game asks before it opens the browser.
+		Buttons.icon(ui, "link:source", Icon.TERMINAL, left + step * 2.5F, centerY, Theme.TEXT_MUTED, "Source code on GitHub",
+				() -> ConfirmLinkScreen.confirmLinkNow(this, SOURCE_CODE));
+		Buttons.icon(ui, "link:patreon", Icon.HEART, left + step * 3.5F, centerY, Theme.TEXT_MUTED,
+				"Support Bloodlust on Patreon", () -> ConfirmLinkScreen.confirmLinkNow(this, PATREON));
 	}
 
 	private void drawTab(Ui ui, Tab entry, float left, float y, float rowWidth) {
@@ -394,7 +432,7 @@ public final class ClickGuiScreen extends Screen {
 			case PROFILES -> Bloodlust.profiles().names().size();
 			case WAYPOINTS -> Bloodlust.waypoints().here().size();
 			case KEYS -> keyList.count();
-			case APPEARANCE -> 0;
+			case ALL, APPEARANCE -> 0;
 			default -> (int) modules.in(entry.category).stream().filter(Module::isEnabled).count();
 		};
 
@@ -404,14 +442,16 @@ public final class ClickGuiScreen extends Screen {
 	}
 
 	private float tabY(Tab entry) {
-		return TAB_TOP + entry.ordinal() * tabHeight + (entry.category == null ? TAB_GROUP_GAP : 0);
+		return TAB_TOP + entry.ordinal() * tabHeight + (entry.isAboveLine() ? 0 : TAB_GROUP_GAP);
 	}
 
 	private void show(Tab next) {
 		Tab previous = tab;
 		boolean searching = !search.isBlank();
+		boolean goingBack = opened != null && next == previous;
+		opened = null;
 
-		if (next != previous || searching) {
+		if (next != previous || searching || goingBack) {
 			pageChange.snap(0);
 		}
 
@@ -427,13 +467,25 @@ public final class ClickGuiScreen extends Screen {
 		search.set("");
 
 		// Coming back to a page puts you where you were. Clicking the page you are on takes you to the top.
-		if (next == previous && !searching) {
+		if (next == previous && !searching && !goingBack) {
 			scroll.toTop();
 		} else {
 			scroll.restore(SCROLLS.getOrDefault(next, 0F));
 		}
 
 		refreshRecentlyActive();
+	}
+
+	private void openModule(Module module) {
+		opened = new ModulePage(module, keys);
+		pageChange.snap(0);
+	}
+
+	/** Back to the page or the search results the module was on, at the same place. */
+	private void closeModule() {
+		opened = null;
+		keys.stopListening();
+		pageChange.snap(0);
 	}
 
 	private void refreshRecentlyActive() {
@@ -449,7 +501,7 @@ public final class ClickGuiScreen extends Screen {
 
 	/** Pages that list module cards, as opposed to people, waypoints and so on. */
 	private boolean isModulePage() {
-		return !search.isBlank() || tab.category != null || tab == Tab.FAVOURITES || tab == Tab.ACTIVE;
+		return !search.isBlank() || tab.isAboveLine() || tab == Tab.FAVOURITES || tab == Tab.ACTIVE;
 	}
 
 	private boolean isOnWaypoints() {
@@ -459,6 +511,12 @@ public final class ClickGuiScreen extends Screen {
 	private void drawHeader(Ui ui, float x, float contentWidth) {
 		Canvas canvas = ui.canvas;
 		String title = search.isBlank() ? tab.label : "Search results";
+
+		if (opened != null) {
+			opened.drawHeader(ui, x, HEADER_CENTER, contentWidth, title, this::closeModule);
+			return;
+		}
+
 		canvas.text(title, x, HEADER_CENTER, TextStyle.TITLE, Theme.TEXT);
 		float afterTitle = x + canvas.textWidth(title, TextStyle.TITLE) + 9;
 		float right = x + contentWidth;
@@ -484,7 +542,7 @@ public final class ClickGuiScreen extends Screen {
 		float used = afterTitle;
 		List<Module> visible = isModulePage() ? visibleModules() : List.of();
 
-		if (!search.isBlank() || tab.category != null) {
+		if (!search.isBlank() || tab.isAboveLine()) {
 			long on = visible.stream().filter(Module::isEnabled).count();
 			String count = on + " of " + visible.size() + " on";
 			canvas.text(count, afterTitle, HEADER_CENTER + 1, TextStyle.SMALL, Theme.TEXT_MUTED);
@@ -499,26 +557,14 @@ public final class ClickGuiScreen extends Screen {
 			return;
 		}
 
-		float edge = searchX - 8;
-
 		// A search is ranked by how well it matches, so the order is not up to the player there.
 		if (search.isBlank()) {
 			String label = "Sort: " + order.label;
 			float width = Buttons.textWidth(canvas, label);
 
-			if (edge - width >= used) {
-				Buttons.text(ui, "order:sort", label, edge - width, HEADER_CENTER - 9, 18, this::nextOrder);
-				edge -= width + 6;
+			if (searchX - 8 - width >= used) {
+				Buttons.text(ui, "order:sort", label, searchX - 8 - width, HEADER_CENTER - 9, 18, this::nextOrder);
 			}
-		}
-
-		boolean anyOpened = cards.anyOpened(visible);
-		String label = anyOpened ? "Close all" : "Open all";
-		float width = Buttons.textWidth(canvas, label);
-
-		if (edge - width >= used) {
-			Buttons.text(ui, "cards:open_all", label, edge - width, HEADER_CENTER - 9, 18,
-					() -> cards.setOpened(visible, !anyOpened));
 		}
 	}
 
@@ -531,11 +577,18 @@ public final class ClickGuiScreen extends Screen {
 				? modules.favourites()
 				: tab.category != null
 						? modules.in(tab.category)
-						: modules.all().stream().filter(module -> module.isEnabled() || recentlyActive.contains(module)).toList();
+						: tab == Tab.ALL
+								? modules.all()
+								: modules.all().stream().filter(module -> module.isEnabled() || recentlyActive.contains(module)).toList();
 		return order.sort(listed, recentlyActive);
 	}
 
 	private void drawPage(Ui ui, float x, float y, float width, float height) {
+		if (opened != null) {
+			opened.draw(ui, x, y, width, height);
+			return;
+		}
+
 		if (search.isBlank() && tab == Tab.WAYPOINTS) {
 			waypoints.draw(ui, x, y, width, height);
 			return;
@@ -570,7 +623,8 @@ public final class ClickGuiScreen extends Screen {
 
 		float top = scroll.begin(ui, x, y, width, height);
 		// Pages that mix categories say which one each module is from.
-		scroll.end(ui, cards.draw(ui, visible, x, top, width, !search.isBlank() || tab.category == null));
+		boolean mixed = !search.isBlank() || tab.category == null;
+		scroll.end(ui, cards.draw(ui, visible, x, top, width, y, height, mixed, this::openModule));
 	}
 
 	private void drawEmpty(Canvas canvas, float centerX, float y, float width) {
@@ -682,6 +736,11 @@ public final class ClickGuiScreen extends Screen {
 			return true;
 		}
 
+		if (opened != null) {
+			opened.scroll(scrollY);
+			return true;
+		}
+
 		if (!search.isBlank()) {
 			scroll.scroll(scrollY);
 			return true;
@@ -729,7 +788,9 @@ public final class ClickGuiScreen extends Screen {
 		switch (event.key()) {
 			case Bloodlust.GUI_KEY -> closeOnRelease = true;
 			case InputConstants.KEY_ESCAPE -> {
-				if (field().text().isEmpty()) {
+				if (opened != null) {
+					closeModule();
+				} else if (field().text().isEmpty()) {
 					onClose();
 				} else {
 					field().set("");
@@ -747,6 +808,7 @@ public final class ClickGuiScreen extends Screen {
 			}
 			default -> {
 				if (field().keyPressed(event)) {
+					opened = null;
 					scroll.toTop();
 				}
 			}
@@ -789,6 +851,7 @@ public final class ClickGuiScreen extends Screen {
 			return false;
 		}
 
+		opened = null;
 		scroll.toTop();
 		return true;
 	}

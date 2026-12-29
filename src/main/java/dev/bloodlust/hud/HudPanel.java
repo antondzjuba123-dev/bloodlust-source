@@ -20,6 +20,10 @@ public enum HudPanel {
 	ENTITY_COUNTER("Entity Counter"),
 	SPEEDOMETER("Speedometer"),
 	MOON_DAY("Moon and Day Counter"),
+	COMBO_COUNTER("Combo Counter"),
+	REACH_DISPLAY("Reach Display"),
+	ITEM_COUNTER("Item Counter"),
+	STOPWATCH("Stopwatch"),
 	LAG("Lag warning"),
 	NOTIFICATIONS("Notifications");
 

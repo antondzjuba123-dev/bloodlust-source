@@ -124,6 +124,7 @@ import dev.bloodlust.module.visuals.AutoScreenshotModule;
 import dev.bloodlust.module.visuals.CapeModule;
 import dev.bloodlust.module.visuals.ChinaHatModule;
 import dev.bloodlust.module.visuals.ClearViewModule;
+import dev.bloodlust.module.visuals.ComboCounterModule;
 import dev.bloodlust.module.visuals.CompassHudModule;
 import dev.bloodlust.module.visuals.CrosshairModule;
 import dev.bloodlust.module.visuals.CustomSkyModule;
@@ -138,6 +139,7 @@ import dev.bloodlust.module.visuals.FullbrightModule;
 import dev.bloodlust.module.visuals.GearHudModule;
 import dev.bloodlust.module.visuals.HitParticlesModule;
 import dev.bloodlust.module.visuals.InfoHudModule;
+import dev.bloodlust.module.visuals.ItemCounterModule;
 import dev.bloodlust.module.visuals.ItemEspModule;
 import dev.bloodlust.module.visuals.KeystrokesModule;
 import dev.bloodlust.module.visuals.LowHealthWarningModule;
@@ -151,13 +153,16 @@ import dev.bloodlust.module.visuals.NoBobModule;
 import dev.bloodlust.module.visuals.PearlNotifierModule;
 import dev.bloodlust.module.visuals.PerformanceMonitorModule;
 import dev.bloodlust.module.visuals.RadarModule;
+import dev.bloodlust.module.visuals.ReachDisplayModule;
 import dev.bloodlust.module.visuals.SessionStatsModule;
 import dev.bloodlust.module.visuals.ShadersModule;
 import dev.bloodlust.module.visuals.SkeletonsModule;
 import dev.bloodlust.module.visuals.SkyTimeModule;
 import dev.bloodlust.module.visuals.SpeedometerModule;
+import dev.bloodlust.module.visuals.StopwatchModule;
 import dev.bloodlust.module.visuals.SupporterCosmeticsModule;
 import dev.bloodlust.module.visuals.SwingAnimationModule;
+import dev.bloodlust.module.visuals.TntTimerModule;
 import dev.bloodlust.module.visuals.TracersModule;
 import dev.bloodlust.module.visuals.TrailModule;
 import dev.bloodlust.module.visuals.TrajectoriesModule;
@@ -383,6 +388,11 @@ public final class ModuleManager {
 	public final AutoScreenshotModule autoScreenshot = new AutoScreenshotModule(kills);
 	public final PearlNotifierModule pearlNotifier = new PearlNotifierModule();
 	public final CompassHudModule compassHud;
+	public final ComboCounterModule comboCounter = new ComboCounterModule();
+	public final ReachDisplayModule reachDisplay = new ReachDisplayModule();
+	public final ItemCounterModule itemCounter = new ItemCounterModule();
+	public final StopwatchModule stopwatch = new StopwatchModule();
+	public final TntTimerModule tntTimer = new TntTimerModule();
 
 	public final AutoReconnectModule autoReconnect = new AutoReconnectModule();
 	public final ServerSwitcherModule serverSwitcher = new ServerSwitcherModule();
@@ -438,7 +448,7 @@ public final class ModuleManager {
 				supporterCosmetics,
 				itemEsp, lowHealthWarning, durabilityAlert, fovChanger, viewModel, swingAnimation, noBob, entityCounter,
 				speedometer, moonDayCounter, nameProtect, autoScreenshot,
-				pearlNotifier, compassHud,
+				pearlNotifier, compassHud, comboCounter, reachDisplay, itemCounter, stopwatch, tntTimer,
 				autoReconnect, serverSwitcher, serverInfo, lagDetector, tickSync, fastChat, chatSuffix, autoGg, killMessage,
 				autoQueue, autoAccept, pluginFinder, packetLogger, packetInspector, eventLog,
 				chatTimestamps, chatHighlight, antiSpam, messageLogger, joinAlerts, autoReply, autoWelcome, visualRange,
@@ -524,6 +534,8 @@ public final class ModuleManager {
 		tickSync.afterAttack();
 		eventLog.afterAttack(target);
 		hitParticles.afterAttack(player, target);
+		comboCounter.afterAttack(target);
+		reachDisplay.afterAttack(player, target);
 	}
 
 	/** Something the server itself wrote in the chat or across the screen. */

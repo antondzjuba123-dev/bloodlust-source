@@ -1,6 +1,6 @@
 # Bloodlust Client
 
-A client-side utility mod for **Minecraft Java Edition 1.21.11** on **Fabric**, with 190 modules and a dark menu whose accent colour you can change.
+A client-side utility mod for **Minecraft Java Edition 1.21.11** on **Fabric**, with 195 modules and a dark menu whose accent colour you can change.
 
 Bloodlust runs wherever you play: singleplayer, LAN worlds (your own or someone else's), servers and Realms.
 
@@ -8,11 +8,11 @@ Bloodlust runs wherever you play: singleplayer, LAN worlds (your own or someone 
 
 You need Minecraft Java Edition and Fabric Loader 0.18.0 or newer for 1.21.11, which the Windows installer adds for you. You don't need to install Fabric API.
 
-On Windows, the easiest way is to close the Minecraft Launcher and open `Bloodlust-Installer-1.7.11.exe`. It finds Minecraft, adds Fabric and a launcher profile called **Bloodlust 1.21.11** if you don't have Fabric yet, puts the mod in place and removes older versions of it. To install it by hand instead, also on a Mac or on Linux:
+On Windows, the easiest way is to close the Minecraft Launcher and open `Bloodlust-Installer-1.8.0.exe`. It finds Minecraft, adds Fabric and a launcher profile called **Bloodlust 1.21.11** if you don't have Fabric yet, puts the mod in place and removes older versions of it. To install it by hand instead, also on a Mac or on Linux:
 
 1. If you don't have a Fabric profile for 1.21.11, get the installer from [fabricmc.net/use](https://fabricmc.net/use/installer/), pick 1.21.11 and click Install.
 2. Press `Win + R`, type `%appdata%\.minecraft\mods` and press Enter. Create the `mods` folder if it isn't there. On a Mac it is `~/Library/Application Support/minecraft/mods`, on Linux `~/.minecraft/mods`.
-3. Copy `bloodlust-1.21.11-1.7.11.jar` into it.
+3. Copy `bloodlust-1.21.11-1.8.0.jar` into it.
 4. Start the Fabric 1.21.11 profile in the Minecraft Launcher and open a singleplayer world.
 5. Press **Right Shift**.
 
@@ -30,7 +30,7 @@ Many servers don't allow mods like this and may kick or ban players who use them
 
 ## Modules
 
-Bloodlust has 190 modules in six categories. Everything starts switched off except Zoom, which does nothing until you hold its key, the Watermark and Supporter Cosmetics. The search also knows the names other clients use, so typing `ESP` or `AutoSoup` finds the right module.
+Bloodlust has 195 modules in six categories. Everything starts switched off except Zoom, which does nothing until you hold its key, the Watermark and Supporter Cosmetics. The search also knows the names other clients use, so typing `ESP` or `AutoSoup` finds the right module.
 
 The 68 modules added in 1.7.0, and everything else that is new since then, have not been tried in the game yet.
 
@@ -225,6 +225,12 @@ The 68 modules added in 1.7.0, and everything else that is new since then, have 
 | Name Protect | Replaces your own name on your screen with text you choose, for recordings and streams. Only you see the change | Show as (up to 32 characters) |
 | Auto Screenshot | Takes a screenshot when you die, beat somebody or pick up a diamond, and shows a message | Each of the three, wait (0 to 3 s) |
 
+| Combo Counter | A panel with how many hits you landed in a row without being hit | When a combo ends (1 to 10 s) |
+| Reach Display | A panel with the distance of your last hit, the average and the longest | None |
+| Item Counter | A panel with how many of the important items you carry | Which of 8 kinds, what you hold, leave out what you have none of |
+| Stopwatch | A panel with a clock that starts when you switch it on | Count down instead, minutes (1 to 60) |
+| TNT Timer | Writes above lit TNT how long it takes until it explodes | Range (8 to 64 blocks), show through walls |
+
 ### Online
 
 | Module | What it does | Settings |
@@ -290,18 +296,22 @@ Good to know:
 | Switch Freecam on or off | B |
 | Switch X-Ray on or off | X |
 | Zoom | Hold C, and turn the mouse wheel to change how close |
-| Switch a module on or off (panels) | Left-click its row |
-| Open a module's settings (panels) | Right-click its row |
+| Switch a module on or off | Left-click it |
+| Open a module's settings | Click its gear, or right-click it |
+| Go back from a module's settings | Click the arrow, or press Escape |
 | Move a panel | Drag its header |
 | Roll a panel up or down | Click its header without moving it, or right-click it |
-| Open a module's settings (pages) | Click its card |
-| Give a module a key | Open its card, click **Set key**, then press the key |
+| Give a module a key | Open its settings, click **Set key**, then press the key |
 | Remove a key | Right-click the key, or click it and press Backspace |
-| Mark a favourite | Point at its card and click the star |
+| Mark a favourite | Point at it and click the star |
 | Reset a slider | Right-click it |
 | Search | Just type while the menu is open |
 
-The menu opens on **panels**, one for each category: Combat, Movement, Player, World, Visuals and Online. Drag them where you want them, roll them up, and use the search box at the top to find any module. **Reset panels** puts them back. The icons along the top open seven more pages (click the logo in the sidebar of a page to go back to the panels):
+The menu is a window with every module as a tile. The sidebar on the left narrows them down to one category: Combat, Movement, Player, World, Visuals or Online. Drag the top of the window to move it and its bottom right corner to resize it.
+
+If you like floating panels better, click the first button at the bottom of the sidebar. There is one panel for each category, which you can drag around and roll up. **Reset panels** puts them back. The menu remembers which of the two you used last. You can also choose on the Appearance page.
+
+The sidebar has seven more pages:
 
 - **Favourites** has the modules you gave a star.
 - **Active** lists everything that is switched on, with a button to switch it all off.

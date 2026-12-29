@@ -5,6 +5,7 @@ import dev.bloodlust.gui.render.Canvas;
 import dev.bloodlust.gui.render.Icon;
 import dev.bloodlust.gui.render.TextStyle;
 import dev.bloodlust.gui.render.Theme;
+import dev.bloodlust.module.Module;
 
 /** Plain buttons that keep no state of their own. */
 public final class Buttons {
@@ -35,6 +36,14 @@ public final class Buttons {
 		float left = x + (width - content) / 2;
 		canvas.icon(icon, left + 5, y + height / 2, 10, Theme.onAccent());
 		canvas.text(label, left + 14, y + height / 2, TextStyle.STRONG, Theme.onAccent());
+	}
+
+	/** The star that puts a module on the Favourites page. */
+	static void favourite(Ui ui, Module module, float centerX, float centerY) {
+		icon(ui, module.id() + ":favourite", Icon.STAR, centerX, centerY,
+				module.isFavourite() ? Theme.WARNING : Theme.TEXT_MUTED,
+				module.isFavourite() ? "Take this off your favourites" : "Add this to your favourites",
+				() -> module.setFavourite(!module.isFavourite()));
 	}
 
 	/** A square button with only an icon. The hint says what it does. */

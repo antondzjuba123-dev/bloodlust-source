@@ -23,6 +23,9 @@ public final class Appearance {
 	public final NumberSetting darkness = new NumberSetting("darkness", "Darken the world behind the menu", 56, 0, 100, 1, "%");
 	public final BooleanSetting blur = new BooleanSetting("blur", "Blur the world behind the menu", true);
 
+	/** The way the menu opens. The buttons that change between the two views set this as well. */
+	public final BooleanSetting floatingPanels = new BooleanSetting("floating_panels", "Open the menu as floating panels", false);
+
 	public final BooleanSetting notifications = new BooleanSetting("notifications", "Show notifications", true);
 	public final NumberSetting notificationTime =
 			new NumberSetting("notification_time", "How long messages stay", 1, 0.5, 4, 0.5, "x");
@@ -61,7 +64,7 @@ public final class Appearance {
 	}
 
 	public List<Setting<?>> all() {
-		return List.of(palette, firstHue, secondHue, strength, size, font, darkness, blur, notifications, notificationTime,
-				sounds, toggleSound, clickSound, volume, commands);
+		return List.of(palette, firstHue, secondHue, strength, size, font, darkness, blur, floatingPanels,
+				notifications, notificationTime, sounds, toggleSound, clickSound, volume, commands);
 	}
 }

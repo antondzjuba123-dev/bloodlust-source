@@ -48,10 +48,18 @@ public final class MenuTest implements FabricClientGameTest {
 			world.input.pressKey(InputConstants.KEY_RSHIFT);
 			context.waitForScreen(ClickGuiScreen.class);
 			world.settle();
+			check(find(context, "kill_aura:card") != null, "The menu opens on the window with all modules");
+			context.takeScreenshot("menu-all");
+
+			click(context, world, "view:panels");
+			world.settle();
+			check(Bloodlust.appearance().floatingPanels.get(), "Changing to the panels is remembered");
 			context.takeScreenshot("menu-panels");
 			testPanels(context, world);
+			click(context, world, "view:window");
+			world.settle();
+			check(!Bloodlust.appearance().floatingPanels.get(), "Changing back to the window is remembered too");
 
-			// The pages open in a window with a sidebar, which still has every category as well.
 			click(context, world, "tab:ACTIVE");
 			click(context, world, "tab:COMBAT");
 			world.settle();
@@ -60,61 +68,92 @@ public final class MenuTest implements FabricClientGameTest {
 			click(context, world, "kill_aura:toggle");
 			check(modules.killAura.isEnabled(), "Clicking the switch turns Kill Aura on");
 			click(context, world, "kill_aura:card");
+			check(!modules.killAura.isEnabled(), "Clicking anywhere on the tile switches it as well");
+			click(context, world, "kill_aura:card");
+			check(modules.killAura.isEnabled(), "A second click switches it back on");
 			world.settle();
-			context.takeScreenshot("menu-kill-aura-open");
+			context.takeScreenshot("menu-kill-aura-on");
+			click(context, world, "kill_aura:favourite");
+			check(modules.killAura.isFavourite(), "The star makes a module a favourite");
+			click(context, world, "kill_aura:favourite");
+			check(!modules.killAura.isFavourite(), "A second click on the star takes it off again");
+			click(context, world, "kill_aura:settings");
+			world.settle();
+			check(find(context, "page:back") != null && find(context, "fly:card") == null, "The gear opens the module's own page");
+			context.takeScreenshot("menu-kill-aura-page");
 
+			reveal(context, world, "kill_aura.range");
 			click(context, world, "kill_aura.range");
 			checkBetween(modules.killAura.range.get(), 3.4, 3.6, "Range after clicking the middle of the slider");
+			reveal(context, world, "kill_aura.priority.weakest");
 			click(context, world, "kill_aura.priority.weakest");
 			check(modules.killAura.priority.get() == TargetPriority.WEAKEST, "Clicking a chip changes the priority");
+			reveal(context, world, "kill_aura.targets.neutral");
 			click(context, world, "kill_aura.targets.neutral");
 			check(modules.killAura.rules.kinds.isSelected(TargetKind.NEUTRAL)
 					&& modules.killAura.rules.kinds.isSelected(TargetKind.HOSTILE), "Target chips can be combined");
+			click(context, world, "page:reset");
+			check(modules.killAura.range.get() != 3.5 && modules.killAura.priority.get() == TargetPriority.NEAREST
+					&& !modules.killAura.rules.kinds.isSelected(TargetKind.NEUTRAL), "Reset puts every setting back");
+			reveal(context, world, "kill_aura.priority.weakest");
+			click(context, world, "kill_aura.priority.weakest");
+			reveal(context, world, "kill_aura.targets.neutral");
+			click(context, world, "kill_aura.targets.neutral");
+			reveal(context, world, "kill_aura.range");
 			drag(context, world, "kill_aura.range", 4000);
 			checkBetween(modules.killAura.range.get(), 6, 6, "Range after dragging past the right end");
-
-			// The card is taller than the window, so its lower settings have to be scrolled into view. Only a little: all the
-			// way down the page would take the card, which is at the top, out of view again.
-			scrollBy(context, world, -3);
+			reveal(context, world, "kill_aura.spare_named");
+			world.settle();
+			context.takeScreenshot("menu-page-scrolled");
 			click(context, world, "kill_aura.spare_named");
 			check(!modules.killAura.rules.spareNamed.get(), "Clicking a setting switch flips it");
-
-			scrollBy(context, world, -2);
-			click(context, world, "auto_target:card");
+			world.input.pressKey(InputConstants.KEY_ESCAPE);
 			world.settle();
-			context.takeScreenshot("menu-scrolled");
+			check(find(context, "kill_aura:card") != null, "Escape goes back from the page to the tiles");
 
 			click(context, world, "tab:MOVEMENT");
-			click(context, world, "fly:card");
 			world.settle();
 			context.takeScreenshot("menu-movement");
-
-			click(context, world, "speed:card");
+			rightClick(context, world, "speed:card");
 			world.settle();
-			scrollBy(context, world, -4);
+			check(find(context, "page:back") != null, "A right click opens the page as well");
+			reveal(context, world, "speed:key");
 			click(context, world, "speed:key");
 			context.takeScreenshot("menu-press-a-key");
 			world.input.pressKey(InputConstants.KEY_H);
 			check(modules.speed.key() == InputConstants.KEY_H, "Pressing a key binds it");
+			click(context, world, "page:back");
+			world.settle();
+			check(find(context, "speed:card") != null, "The arrow goes back to the tiles");
 			click(context, world, "tab:PLAYER");
 			world.settle();
 			context.takeScreenshot("menu-player");
 
 			click(context, world, "tab:WORLD");
-			click(context, world, "xray:card");
+			click(context, world, "xray:settings");
 			world.settle();
 			context.takeScreenshot("menu-world");
+			reveal(context, world, "xray.groups.water");
 			click(context, world, "xray.groups.water");
 			check(modules.xray.groups.isSelected(OreGroup.WATER), "Chips on a later line can be clicked too");
+			click(context, world, "tab:WORLD");
+			world.settle();
+			check(find(context, "xray:card") != null, "Clicking the page in the sidebar goes back to the tiles");
 
 			click(context, world, "tab:VISUALS");
 			world.settle();
 			context.takeScreenshot("menu-visuals");
-			reveal(context, world, "trajectories:card");
-			click(context, world, "trajectories:card");
+			reveal(context, world, "trajectories:settings");
+			click(context, world, "trajectories:settings");
 			world.settle();
-			reveal(context, world, "trajectories:key");
-			check(find(context, "trajectories:key") != null, "A module without settings opens to show its key");
+			check(find(context, "trajectories:key") != null, "A module without settings has a page with its key");
+			context.takeScreenshot("menu-page-no-settings");
+			world.input.typeChars("fly");
+			world.settle();
+			check(find(context, "page:back") == null && find(context, "fly:card") != null,
+					"Typing on a module's page starts a search");
+			world.input.pressKey(InputConstants.KEY_ESCAPE);
+			world.settle();
 
 			testPages(context, world);
 
@@ -140,10 +179,6 @@ public final class MenuTest implements FabricClientGameTest {
 			context.takeScreenshot("menu-4k");
 
 			testUpgrades(context, world);
-
-			click(context, world, "view:panels");
-			world.settle();
-			check(find(context, "panel:COMBAT:header") != null, "The logo in the window takes you back to the panels");
 
 			world.input.pressKey(InputConstants.KEY_RSHIFT);
 			check(context.computeOnClient(minecraft -> minecraft.screen == null), "Right Shift closes the menu");
@@ -221,20 +256,17 @@ public final class MenuTest implements FabricClientGameTest {
 
 		// Called on the Combat page with Kill Aura on, which the pages test has left behind.
 		check(modules.killAura.isEnabled(), "Kill Aura is on before the right-click tests");
+		check(!modules.killAura.rules.spareNamed.get(), "Spare named mobs was switched off by the earlier test");
 		reveal(context, world, "kill_aura:card");
 		rightClick(context, world, "kill_aura:card");
-		check(!modules.killAura.isEnabled(), "Right-clicking a card switches the module off");
-		rightClick(context, world, "kill_aura:card");
-		check(modules.killAura.isEnabled(), "Right-clicking it again switches it back on");
-
-		check(!modules.killAura.rules.spareNamed.get(), "Spare named mobs was switched off by the earlier test");
+		check(modules.killAura.isEnabled(), "Right-clicking a tile does not switch the module");
 		reveal(context, world, "kill_aura.spare_named");
 		rightClick(context, world, "kill_aura.spare_named");
 		check(modules.killAura.rules.spareNamed.get(), "Right-clicking a switch puts back its default");
-
 		reveal(context, world, "kill_aura.priority.weakest");
 		rightClick(context, world, "kill_aura.priority.weakest");
 		check(modules.killAura.priority.get() == TargetPriority.NEAREST, "Right-clicking a chip puts back the default");
+		click(context, world, "page:back");
 
 		reveal(context, world, "order:sort");
 		click(context, world, "order:sort");
@@ -243,12 +275,11 @@ public final class MenuTest implements FabricClientGameTest {
 		click(context, world, "order:sort");
 		click(context, world, "order:sort");
 		check(find(context, "order:sort") != null, "The sort button cycles back to the default order");
-		check(find(context, "cards:open_all") != null, "The button that opens every card is there");
 
 		// The window never leaves the screen, whatever is asked of it or was saved.
 		MenuWindow menu = Bloodlust.menuWindow();
 		MenuWindow.Frame usual = menu.frame(860, 480);
-		check(usual.width() == 640 && usual.height() == 372 && usual.x() == 110 && usual.y() == 54,
+		check(usual.width() == 720 && usual.height() == 420 && usual.x() == 70 && usual.y() == 30,
 				"The menu is in the middle at its usual size, not " + usual);
 		menu.place(new MenuWindow.Frame(5000, 5000, 2000, 2000), 860, 480);
 		MenuWindow.Frame big = menu.frame(860, 480);
@@ -360,10 +391,6 @@ public final class MenuTest implements FabricClientGameTest {
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
-	}
-
-	private static void scrollDown(ClientGameTestContext context, World world) {
-		scrollBy(context, world, -20);
 	}
 
 	/** Scrolls from the top of the page until the control is on screen, or fails if it never shows up. */

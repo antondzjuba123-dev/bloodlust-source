@@ -11,6 +11,7 @@
 			"dev.bloodlust.test.WaterTest",
 			"dev.bloodlust.test.HandsTest",
 			"dev.bloodlust.test.VisualsTest",
+			"dev.bloodlust.test.CountersTest",
 			"dev.bloodlust.test.WalkingTest",
 			"dev.bloodlust.test.GearTest",
 			"dev.bloodlust.test.AwayTest",

@@ -30,6 +30,11 @@ public enum Icon {
 	COPY('\uE09E'),
 	IMPORT('\uE0B2'),
 	MOVE('\uE121'),
+	SETTINGS('\uE154'),
+	GRID('\uE0FF'),
+	BACK('\uE048'),
+	PANELS('\uE12C'),
+	SLIDERS('\uE29A'),
 
 	// Combat
 	SWORD('\uE2B3'),
